@@ -1,0 +1,17 @@
+/* FSudoLab portfolio · base */
+/* VOICE: confident small studio, playful but tidy.
+   IDEA: a toy-shop display shelf: our mascot blob stands among one toy per project.
+   PICTURE: live three.js shelf, restylable in 10 art styles (animate once, restyle many).
+   COLOUR and TYPE: FSudoLab violet #6b3cf5, lilac ground, mint for live, amber for ongoing; Unbounded + Figtree.
+   LAYOUT: header, full-bleed stage with title + style picker, project grid with filters, services, contact. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ff,#0f0b1d);--card:light-dark(#ffffff,#1a1430);--ink:light-dark(#1b1530,#efeaff);--mute:light-dark(#5d567a,#a9a2c6);--line:light-dark(#e2dcf7,#2c2547);--vio:#6b3cf5;--vio2:light-dark(#ece5ff,#2a1f52);--live:#14a06b;--ong:#d98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

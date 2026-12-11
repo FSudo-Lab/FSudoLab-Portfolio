@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSudoLab Projects</title>
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/showcase.css">
+<link rel="stylesheet" href="css/services.css">
+<link rel="stylesheet" href="css/contact.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="FSudoLab home">
+    <img src="images/logo.png" width="36" height="36" alt="">
+    FSudoLab
+  </a>
+  <nav aria-label="Sections"><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+  <label class="sel"><span>Art style</span><select id="styleSel" aria-label="Art style"></select></label>
+</header>
+
+<section class="stage" id="top" aria-label="FSudoLab project shelf">
+  <div class="hero-copy">
+    <h1>Apps and systems built by FSudoLab</h1>
+    <p>We're a dev team making custom mobile apps, web systems, IoT and POS setups, and our own SaaS products. Every toy on the shelf is one of our projects.</p>
+    <div class="cta"><a class="btn solid" href="#work">See our work</a><a class="btn" href="https://fsudolab.com">fsudolab.com ↗</a></div>
+  </div>
+  <div class="gl"><canvas id="c" aria-label="3D shelf with the FSudoLab blob and one shape per project. Click a shape to jump to that project."></canvas><div class="loading" id="loading">Loading the shelf…</div></div>
+    <div class="picker"><h2>Art style · click a shape to open its project</h2><ol id="pickList"></ol></div>
+</section>
+
+<section id="work" aria-label="Project showcase">
+  <div class="pin" id="pin">
+    <div class="w-head"><h2>Our work</h2><p>Scroll, swipe or use the arrows</p></div>
+    <p class="note" id="note"></p>
+    <div class="deck" id="deck"></div>
+    <div class="info" id="info" aria-live="polite"></div>
+    <div class="ctrl"><button id="prev" aria-label="Previous project">▲</button><output id="count">01 / 09</output><button id="next" aria-label="Next project">▼</button></div>
+    <div class="dots" id="dots" role="group" aria-label="Jump to project"></div>
+  </div>
+</section>
+
+<section class="band svc" id="services">
+  <div class="wrap">
+    <h2>What we build</h2>
+    <ul>
+      <li><h3>Custom mobile apps</h3><p>Android and iOS apps shaped around how your users already work.</p></li>
+      <li><h3>Custom web apps</h3><p>Portals, dashboards and internal systems, from landing page to admin side.</p></li>
+      <li><h3>IoT and POS</h3><p>Point-of-sale and connected-device setups for shops and small businesses.</p></li>
+      <li><h3>SaaS products</h3><p>Our own products, JuanT, Hear and Meetasco, ready for teams to use.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact">
+    <div><h2>Have a project in mind?</h2><p>Email us at <strong>hello@fsudolab.com</strong> or visit <strong>fsudolab.com</strong>.</p></div>
+    <div class="links"><a class="btn solid" href="mailto:hello@fsudolab.com">Email FSudoLab</a><a class="btn" href="https://fsudolab.com">Visit fsudolab.com ↗</a></div>
+  </div>
+</section>
+<footer><span>© 2026 FSudoLab</span><span>Built with three.js · 10 art styles, one scene</span></footer>
+
+<script src="js/projects.js"></script>
+
+<script src="js/showcase.js"></script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/scene.js"></script>
+</body>
+</html>

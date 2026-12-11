@@ -1,0 +1,7 @@
+/* FSudoLab portfolio · services */
+.svc{background:var(--vio);color:#fff}
+.svc h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:24px}
+.svc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px}
+.svc li{border-top:2px solid rgba(255,255,255,.35);padding-top:14px}
+.svc h3{font-size:18px;margin-bottom:6px}
+.svc p{margin:0;opacity:.85}

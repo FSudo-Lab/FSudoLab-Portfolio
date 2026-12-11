@@ -1,0 +1,9 @@
+/* FSudoLab portfolio · header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px Unbounded,sans-serif;text-decoration:none}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500}
+.top nav a:hover{background:var(--vio2)}
+.sel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.sel select{font:500 16px Figtree,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+@media(max-width:760px){.top nav{display:none}.sel{margin-left:auto}.sel span{display:none}}
