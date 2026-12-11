@@ -1,6 +1,6 @@
 # FSudoLab Portfolio
 
-Company portfolio for FSudoLab: a 3D hero with Sudo the mascot (10 switchable art styles), a scroll-driven project showcase, services and contact.
+Company portfolio for FSudoLab: a 3D hero with Sudo the mascot on a draggable turntable (10 switchable art styles), a project orbit around Sudo (he hops down from the stage into it as you scroll), services and contact.
 
 ## Run it locally
 
@@ -23,8 +23,7 @@ No build step is needed. Push this folder to a GitHub repo and import it on Verc
 All projects live in `js/projects.js`. For each one:
 
 - `url`: put the live link here. Empty `''` shows the project as **Ongoing · link soon**; filled shows **Live** with a "Visit live site" button.
-- `repo`: GitHub link for the "Code" button (leave `''` for private repos).
-- `shot`: screenshot in `images/` (16:10 works best, e.g. 1100×688). Leave it out to show a drawn preview instead.
+- `shot`: screenshot in `images/` (16:10 fits best, e.g. 1100×688; other sizes are shown whole over a blurred fill). Leave it out to show a drawn preview instead.
 - `name`, `kind`, `blurb`, `color`: text and accent colour on the slide.
 - `shape`: the toy on the 3D shelf (`sphere`, `torus`, `box`, `cone`, `octa`, `cyl`, `dodeca`, `knot`, `capsule`).
 
@@ -36,15 +35,16 @@ css/
   base.css            colours, fonts, shared rules
   header.css          top bar and art-style dropdown
   hero.css            3D stage, title and style picker
-  showcase.css        "Our work" 3D carousel and drawn previews
+  showcase.css        "Our work" orbit around Sudo, drawn previews
   services.css        "What we build"
   contact.css         contact band and footer
 js/
   projects.js         project list (edit this)
-  showcase.js         scroll carousel logic
+  showcase.js         project orbit (auto-spin, drag, click to front) and Sudo's scroll hop
   scene.js            three.js hero: shelf, toys, Sudo, style switching
   art-styles.js       the 10 art styles and their shaders
 images/               logo and project screenshots
+frames/frames/        Sudo's 16 animation frames
 assets/
   sudo-glb.js         Sudo model (sudo.glb as base64, loaded by scene.js)
   sudo.glb            the original model file, for reference
@@ -53,4 +53,4 @@ assets/
 
 Art-style shortcuts: keys 1–0 switch styles; `?style=line` (or any style id) in the URL opens a style directly.
 
-Sudo's model and face come from the FSudoLab site repo (`public/blob`). three.js loads from the jsDelivr CDN.
+Sudo is a 16-frame sprite loop (`frames/frames/frame_01.png` … `frame_16.png`, 256×256 transparent PNGs) packed into one texture at load. Replace those files to change his animation. three.js loads from the jsDelivr CDN.

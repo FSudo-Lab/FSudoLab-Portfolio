@@ -1,41 +1,45 @@
-/* FSudoLab portfolio · showcase */
-#work{position:relative;background:#140e2b}
-.pin{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;color:#fff;background:var(--sbg,#2a1a66);transition:background .6s}
-.pin::before,.pin::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;pointer-events:none;transition:background .6s}
-.pin::before{width:70vmax;height:70vmax;left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,var(--sacc,#6b3cf5),transparent)}
-.pin::after{width:55vmax;height:55vmax;right:-20vmax;bottom:-25vmax;background:radial-gradient(closest-side,#ffffff55,transparent)}
-.w-head{position:absolute;top:84px;left:max(5vw,16px);z-index:3}
-.w-head h2{font-size:clamp(22px,2.4vw,30px)}
-.w-head p{margin:4px 0 0;font-size:14px;opacity:.75}
-.deck{position:absolute;inset:0;perspective:1600px;z-index:1}
-.slide{position:absolute;left:64%;top:50%;width:min(840px,56vw);aspect-ratio:16/10;margin:0;transform-style:preserve-3d;will-change:transform;cursor:pointer;border-radius:16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
-.slide:focus-visible{outline:3px solid #fff;outline-offset:6px}
-.info{position:absolute;left:max(5vw,16px);bottom:max(7vh,28px);z-index:4;max-width:min(400px,90vw);text-shadow:0 2px 18px rgba(0,0,0,.45)}
-.info .tag{display:inline-block;font:700 13px Figtree,sans-serif;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px}
-.info h3{font-size:clamp(40px,6.4vw,84px);margin:8px 0 6px;line-height:.95}
-.info p{margin:0 0 14px;font-size:17px;max-width:46ch}
-.info .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;text-shadow:none}
+/* FSudoLab portfolio · showcase: revolving-door carousel */
+.work{position:relative;overflow:hidden;color:#fff;background:#140e2b;padding:clamp(56px,7vh,84px) 0 clamp(36px,6vh,64px);--sacc:#6b3cf5}
+.work::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(60% 50% at 50% 40%,color-mix(in srgb,var(--sacc) 55%,transparent),transparent 70%);opacity:.55;pointer-events:none;transition:background .8s}
+.w-head{position:relative;z-index:3;text-align:center;padding:0 16px}
+.w-head h2{font-size:clamp(26px,3vw,40px)}
+.w-head p{margin:6px 0 0;font-size:14px;opacity:.7}
+/* the orbit: cards ride an ellipse around Sudo (positions set in showcase.js) */
+.ring-wrap{--cw:min(520px,38vw);position:relative;z-index:2;height:clamp(520px,70vh,700px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:4px}
+.ring-wrap.dragging{cursor:grabbing}
+.ring{position:absolute;inset:0;left:50%;top:0;width:0} /* no transform/z-index: cards share a stacking context with Sudo */
+.track{position:absolute;left:50%;top:var(--cy);width:calc(var(--rx)*2);height:calc(var(--ry)*2);transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,255,255,.18);box-shadow:0 0 60px -10px color-mix(in srgb,var(--sacc) 70%,transparent),inset 0 0 60px -10px color-mix(in srgb,var(--sacc) 60%,transparent);pointer-events:none;transition:box-shadow .8s}
+.pedestal{position:absolute;left:50%;top:var(--cy);width:min(340px,44vw);height:min(90px,12vw);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sacc) 75%,#fff) ,color-mix(in srgb,var(--sacc) 35%,transparent) 60%,transparent);opacity:.75;z-index:100;pointer-events:none;transition:background .8s}
+.orbit-sudo{position:absolute;left:50%;top:var(--cy);width:min(330px,32vw);height:auto;transform:translate(-50%,-92%);z-index:100;filter:drop-shadow(0 18px 30px rgba(10,4,30,.45));-webkit-user-drag:none;cursor:pointer}
+.card{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;width:var(--cw);aspect-ratio:16/10.6;cursor:inherit;will-change:transform;--lit:1;transform-origin:50% 50%}
+.card .mock{filter:brightness(var(--lit));box-shadow:0 30px 60px -28px rgba(0,0,0,.75);border-radius:14px}
+.card.is-front .mock{box-shadow:0 40px 80px -26px rgba(0,0,0,.8),0 0 0 2px color-mix(in srgb,var(--c) 70%,#fff),0 0 50px -8px color-mix(in srgb,var(--c) 60%,transparent)}
+.card:focus-visible .mock{outline:3px solid #fff;outline-offset:5px}
+/* info + controls under the ring */
+.w-foot{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.info{max-width:min(560px,100%);min-height:210px}
+.info .tag{display:inline-block;font:700 13px Figtree,sans-serif;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px}
+.info h3{font-size:clamp(32px,4.4vw,60px);margin:8px 0 6px;line-height:.98}
+.info p{margin:0 0 14px;font-size:16px;max-width:52ch;opacity:.9}
+.info .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .info .acts a,.info .acts span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none}
 .go{background:#fff;color:#1b1530}
-.code{border:2px solid rgba(255,255,255,.7)}
-.st{background:rgba(0,0,0,.4)}
+.st{background:rgba(0,0,0,.35)}
 .st i{width:9px;height:9px;border-radius:50%;background:#2be39a}
 .st.ong i{background:#ffb627;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.info.swap{animation:rise .5s both}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}}
-.ctrl{position:absolute;right:max(3vw,14px);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px}
-.ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid #ffffffaa;background:rgba(0,0,0,.3);color:#fff;font-size:18px;cursor:pointer}
+.info.swap{animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.ctrl{display:flex;align-items:center;gap:12px;flex:none}
+.ctrl button{width:52px;height:52px;border-radius:50%;border:2px solid #ffffffaa;background:rgba(0,0,0,.25);color:#fff;font-size:24px;line-height:1;cursor:pointer}
 .ctrl button:hover{background:#fff;color:#1b1530}
-.ctrl output{font:700 14px Figtree,sans-serif;letter-spacing:.04em}
-.dots{position:absolute;right:max(3vw,14px);bottom:max(7vh,28px);z-index:4;display:flex;gap:6px}
-.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:#ffffff66;cursor:pointer;position:relative}
-.dots button::after{content:"";position:absolute;inset:-17px}
-.dots button[aria-current=true]{background:#fff;width:26px;border-radius:6px}
-.note{position:absolute;right:max(3vw,14px);top:84px;z-index:4;font-size:13px;opacity:.65}
+.ctrl output{font:700 14px Figtree,sans-serif;letter-spacing:.04em;min-width:64px;text-align:center}
+/* screenshots: show the whole picture, letterboxed over a blurred copy of itself */
+.shotbox{flex:1;min-height:0;position:relative;overflow:hidden;background:#140e24}
+.shotbox::before{content:"";position:absolute;inset:-20px;background:var(--img) center/cover;filter:blur(16px) brightness(.7)}
+.shot{position:relative;width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;pointer-events:none}
 /* mock browser */
 .mock{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#fff;color:#1b1530;font:12px/1.35 Figtree,sans-serif;display:flex;flex-direction:column;backface-visibility:hidden}
-.shot{flex:1;min-height:0;width:100%;object-fit:cover;object-position:top center;display:block;background:#140e24}
 .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#efeef4;border-bottom:1px solid #00000012;flex:none}
 .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
 .bar span{margin-left:10px;flex:1;background:#fff;border-radius:6px;padding:3px 10px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -49,6 +53,6 @@
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:var(--c);color:#fff}
 .bars{display:flex;align-items:flex-end;gap:6%;flex:1}.bars i{flex:1;background:var(--c);border-radius:4px 4px 0 0;opacity:.85}
 .tile{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:10px;background:#fff;box-shadow:0 1px 0 #0001}.tile b{font:800 18px Unbounded,sans-serif}
-@media(max-width:900px){.slide{left:50%;width:78vw;top:44%}.info{max-width:90vw}}
-@media(max-width:600px){.slide{width:90vw;top:38%}.info h3{font-size:44px}.info p{font-size:15px}.ctrl{top:auto;bottom:auto;top:66px;transform:none;flex-direction:row}.ctrl button{width:44px;height:44px}.note,.w-head p{display:none}.w-head{top:74px}.dots{display:none}.mock{font-size:9px}.bar{padding:6px 8px}}
-@media(max-height:620px){.info p{display:none}.info h3{font-size:40px}}
+@media(max-width:700px){.ring-wrap{--cw:66vw;height:clamp(330px,46vh,420px)}.orbit-sudo{width:44vw}.w-foot{flex-direction:column;align-items:stretch}.ctrl{justify-content:center;order:-1}.info{min-height:0}.info p{font-size:15px}.mock{font-size:9px}.bar{padding:6px 8px}}
+/* Sudo mid-jump between the hero stage and the orbit (positioned by showcase.js) */
+.fly-sudo{position:fixed;z-index:40;display:none;height:auto;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(10,4,30,.4));will-change:left,top,width,transform}

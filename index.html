@@ -31,18 +31,21 @@
     <p>We're a dev team making custom mobile apps, web systems, IoT and POS setups, and our own SaaS products. Every toy on the shelf is one of our projects.</p>
     <div class="cta"><a class="btn solid" href="#work">See our work</a><a class="btn" href="https://fsudolab.com">fsudolab.com ↗</a></div>
   </div>
-  <div class="gl"><canvas id="c" aria-label="3D shelf with the FSudoLab blob and one shape per project. Click a shape to jump to that project."></canvas><div class="loading" id="loading">Loading the shelf…</div></div>
-    <div class="picker"><h2>Art style · click a shape to open its project</h2><ol id="pickList"></ol></div>
+  <div class="gl"><canvas id="c" aria-label="3D turntable with Sudo, the FSudoLab mascot, and one shape per project. Drag to spin it; click a shape to jump to that project."></canvas><div class="loading" id="loading">Loading the shelf…</div></div>
+    <div class="picker"><h2>Art style · drag the stage to spin it · click a shape to open its project</h2><ol id="pickList"></ol></div>
 </section>
 
-<section id="work" aria-label="Project showcase">
-  <div class="pin" id="pin">
-    <div class="w-head"><h2>Our work</h2><p>Scroll, swipe or use the arrows</p></div>
-    <p class="note" id="note"></p>
-    <div class="deck" id="deck"></div>
-    <div class="info" id="info" aria-live="polite"></div>
-    <div class="ctrl"><button id="prev" aria-label="Previous project">▲</button><output id="count">01 / 09</output><button id="next" aria-label="Next project">▼</button></div>
-    <div class="dots" id="dots" role="group" aria-label="Jump to project"></div>
+<section id="work" class="work" aria-label="Project showcase">
+  <div class="w-head"><h2>Our work</h2><p>Our projects orbit Sudo · drag to spin, click one to bring it front</p></div>
+  <div class="ring-wrap" id="ringWrap">
+    <div class="track" aria-hidden="true"></div>
+    <div class="pedestal" aria-hidden="true"></div>
+    <img class="orbit-sudo" id="orbitSudo" src="frames/frames/frame_01.png" width="256" height="256" alt="Sudo, the FSudoLab mascot" draggable="false">
+    <div class="ring" id="ring"></div>
+  </div>
+  <div class="w-foot">
+    <div class="info" id="info"></div>
+    <div class="ctrl"><button type="button" id="prev" aria-label="Previous project">‹</button><output id="count">01 / 09</output><button type="button" id="next" aria-label="Next project">›</button></div>
   </div>
 </section>
 
