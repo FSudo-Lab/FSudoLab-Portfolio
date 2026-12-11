@@ -1,9 +1,8 @@
 // Project showcase: the projects orbit around Sudo (auto-spins, drag to turn, click to bring a card front)
 {
-const P=window.PROJECTS,N=P.length,work=document.getElementById('work'),wrap=document.getElementById('ringWrap'),ring=document.getElementById('ring'),info=document.getElementById('info'),count=document.getElementById('count');
+const ALL=window.PROJECTS;let P=ALL,N=P.length;const work=document.getElementById('work'),wrap=document.getElementById('ringWrap'),ring=document.getElementById('ring'),info=document.getElementById('info'),count=document.getElementById('count');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const demo=['juant','hear','fsudopay','genz','oliver'];
-const host=p=>p.url?p.url.replace(/^https?:\/\//,''):p.shot?(demo.includes(p.id)?'localhost · '+p.name+' demo build':'fsudolab.com · Our products'):(p.id+' · in progress');
+const host=p=>p.url?p.url.replace(/^https?:\/\//,''):(p.name+' · coming soon');
 const L=n=>Array.from({length:n},(_,i)=>`<div class="ln" style="width:${90-i*17%50}%"></div>`).join('');
 const views={
  site:p=>`<div class="nv"><b>FSudoLab</b><em>Services</em><em>Work</em><em class="cta">Let's talk</em></div><div class="row2"><div style="display:flex;flex-direction:column;gap:8%;justify-content:center"><div class="hl" style="max-width:100%">We build what your users need</div>${L(2)}<span class="chip" style="align-self:flex-start;padding:6px 14px">See our work</span></div><svg viewBox="0 0 200 180" style="width:100%;height:100%"><ellipse cx="100" cy="168" rx="60" ry="8" fill="#0001"/><path d="M100 20c42 0 66 28 66 70s-26 70-66 70-66-26-66-70 24-70 66-70z" fill="${p.color}"/><circle cx="80" cy="80" r="13" fill="#fff"/><circle cx="120" cy="80" r="13" fill="#fff"/><circle cx="83" cy="83" r="6" fill="#1b1530"/><circle cx="123" cy="83" r="6" fill="#1b1530"/></svg></div>`,
@@ -16,14 +15,18 @@ const views={
  app:p=>`<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6%;background:color-mix(in srgb,${p.color} 12%,#fff);margin:-4% -5%;padding:4% 5%">${[0,1].map(k=>`<div style="height:100%;aspect-ratio:9/18;border-radius:18px;border:5px solid #1b1530;background:#fff;padding:6%;display:flex;flex-direction:column;gap:6%"><b style="font:800 12px Unbounded,sans-serif">${esc(p.name)}</b><div style="flex:1;border-radius:10px;background:linear-gradient(160deg,${p.color},#fff)"></div>${L(2)}<span class="chip" style="text-align:center">${k?'Continue':'Get started'}</span></div>`).join('')}</div>`
 };
 // whole picture always visible: contain on top of a blurred fill of the same image
-const shot=p=>`<div class="shotbox" style="--img:url('${esc(new URL(p.shot,location.href).href)}')"><img class="shot" src="${esc(p.shot)}" alt="Screenshot of ${esc(p.name)}" decoding="async"></div>`;
-ring.innerHTML=P.map((p,i)=>`<button type="button" class="card" data-i="${i}" aria-label="${esc(p.name)}: show project" style="--c:${esc(p.color)}"><div class="mock"><div class="bar"><i></i><i></i><i></i><span>${esc(host(p))}</span></div>${p.shot?shot(p):`<div class="pg">${(views[p.view]||views.dash)(p)}</div>`}</div></button>`).join('');
-const cards=[...ring.children],STEP=360/N,mod=(a,n)=>((a%n)+n)%n,rad=Math.PI/180;
+const shot=p=>`<div class="shotbox" style="--img:url('${esc(new URL(p.shot,location.href).href)}')"><img class="shot" src="${esc(p.shot)}" alt="Screenshot of ${esc(p.name)}" decoding="async" loading="lazy"></div>`;
+function render(){ring.innerHTML=P.map((p,i)=>`<button type="button" class="card" data-i="${i}" aria-label="${esc(p.name)}: show project" style="--c:${esc(p.color)}"><div class="mock"><div class="bar"><i></i><i></i><i></i><span>${esc(host(p))}</span></div>${p.shot?shot(p):`<div class="pg">${(views[p.view]||views.dash)(p)}</div>`}</div></button>`).join('');cards=[...ring.children];STEP=360/N}
+let cards=[],STEP=0;render();const mod=(a,n)=>((a%n)+n)%n,rad=Math.PI/180;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Sudo in the middle of the orbit, playing the same 16 frames as the hero
 const sudo=document.getElementById('orbitSudo'),frames=Array.from({length:16},(_,i)=>`frames/frames/frame_${String(i+1).padStart(2,'0')}.png`);
-frames.forEach(f=>{const im=new Image();im.src=f});
+// load each frame once and swap between in-memory blob URLs, so the 12 fps loop never goes back to the server
+let baseSrc=frames.slice(),frameSrc=baseSrc,styled=false;
+Promise.all(frames.map(f=>fetch(f).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>URL.createObjectURL(b)))).then(u=>{baseSrc=u;if(!styled)frameSrc=u}).catch(()=>{});
+// js/sudo-style.js hands over frames redrawn in the current art style (null = back to the originals)
+window.setSudoFrames=u=>{styled=!!u;frameSrc=u||baseSrc;sudo.src=fly.src=frameSrc[sudoFrame]};
 let sudoClock=0,sudoFrame=0,sudoHover=false;
 sudo.addEventListener('pointerenter',()=>sudoHover=true);sudo.addEventListener('pointerleave',()=>sudoHover=false);
 // One Sudo on the page: as you scroll from the hero to "Our work", he hops off the 3D stage and lands in the orbit (and back when scrolling up).
@@ -55,7 +58,7 @@ function place(){
   c.classList.toggle('is-front',Math.abs(mod(i*STEP+angle+180,360)-180)<STEP/2)});
  showInfo(front());}
 function showInfo(i){if(i===shown)return;shown=i;const p=P[i],live=!!p.url;
- info.innerHTML=`<span class="tag">${esc(p.kind)}</span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="acts">${live?`<a class="go" href="${esc(p.url)}">Visit live site ↗</a>`:''}<span class="st ${live?'':'ong'}"><i></i>${live?'Live':'Ongoing · link soon'}</span></div>`;
+ info.innerHTML=`<span class="tag">${esc(p.kind)}</span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="acts"><button type="button" class="case-btn" data-case="${esc(p.id)}">Project details</button>${live?`<a class="go" href="${esc(p.url)}">Visit live site ↗</a>`:''}<span class="st ${live?'':'ong'}"><i></i>${live?'Live':'Ongoing · link soon'}</span></div>`;
  info.classList.remove('swap');void info.offsetWidth;info.classList.add('swap');
  work.style.setProperty('--sacc',p.color);
  count.textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');}
@@ -76,13 +79,13 @@ ring.addEventListener('click',e=>{if(e.detail)return;const c=e.target.closest('.
 ring.addEventListener('focusin',e=>{const c=e.target.closest('.card');if(c&&+c.dataset.i!==front())go(+c.dataset.i)});
 wrap.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hovering=true});wrap.addEventListener('pointerleave',()=>hovering=false);
 document.getElementById('prev').onclick=()=>go(front()-1);document.getElementById('next').onclick=()=>go(front()+1);
-work.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();go(front()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(front()-1)}});
+work.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();go(front()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(front()-1)}});
 new IntersectionObserver(es=>{onScreen=es[0].isIntersecting},{rootMargin:'100px'}).observe(work);
 // loop: endless slow orbit, slower on hover, coasting after a fling
 const SPEED=-8; // degrees per second
 let last=performance.now();
-function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;travel();if(!onScreen)return;
- if(!still){sudoClock+=dt*12*(sudoHover?1.8:1);const f=Math.floor(sudoClock)%16;if(f!==sudoFrame){sudoFrame=f;sudo.src=fly.src=frames[f]}}
+function tick(now){requestAnimationFrame(tick);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;travel();if(!onScreen)return;
+ if(!still){sudoClock+=dt*12*(sudoHover?1.8:1);const f=Math.floor(sudoClock)%16;if(f!==sudoFrame){sudoFrame=f;sudo.src=fly.src=frameSrc[f]}}
  if(drag.down)return;
  if(target!==null){const diff=target-angle;angle+=diff*Math.min(1,dt*6);if(Math.abs(diff)<.05){angle=target;target=null}}
  else if(Math.abs(vel)>4){angle+=vel*dt;vel*=Math.pow(.05,dt)}
@@ -90,7 +93,17 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  else if(!still){angle+=SPEED*(hovering?.25:1)*dt}
  else return;
  place();}
-window.focusProject=id=>{const i=P.findIndex(p=>p.id===id);if(i<0)return;work.scrollIntoView({behavior:still?'auto':'smooth'});go(i)};
+window.focusProject=id=>{if(!P.some(p=>p.id===id))setFilter('all');const i=P.findIndex(p=>p.id===id);if(i<0)return;work.scrollIntoView({behavior:still?'auto':'smooth'});go(i)};
+// filter: All / SaaS / Web / Mobile (only the groups that have projects are shown)
+const catOf=p=>p.cat||(/mobile/i.test(p.kind)?'mobile':/saas/i.test(p.kind)?'saas':'web');
+const CATS=[['all','All'],['saas','SaaS'],['web','Web'],['mobile','Mobile']].filter(([c])=>c==='all'||ALL.some(p=>catOf(p)===c));
+const fbar=document.getElementById('filters');
+fbar.innerHTML=CATS.map(([c,l])=>`<button type="button" data-cat="${c}" aria-pressed="${c==='all'}">${l}<span>${c==='all'?ALL.length:ALL.filter(p=>catOf(p)===c).length}</span></button>`).join('');
+function setFilter(c){P=c==='all'?ALL:ALL.filter(p=>catOf(p)===c);N=P.length;angle=0;vel=0;target=null;hold=1;shown=-1;
+ for(const b of fbar.children)b.setAttribute('aria-pressed',b.dataset.cat===c);
+ render();size();ring.classList.remove('refresh');void ring.offsetWidth;ring.classList.add('refresh');
+ dispatchEvent(new CustomEvent('fsl:filter',{detail:c}))}
+fbar.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)setFilter(b.dataset.cat)});
 addEventListener('resize',size);
 size();requestAnimationFrame(tick);
 }

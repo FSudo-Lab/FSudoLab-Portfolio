@@ -53,26 +53,38 @@ blobGroup.position.y=1.6;
 
 // Sudo, the FSudoLab mascot: a 16-frame sprite loop (frames/frames/frame_01..16.png) packed into one 4x4 atlas.
 // It always faces the camera and stands at the centre of the turntable. Falls back to the plain blob above if the frames can't load.
-const SUDO={ready:false,hover:false,sprite:null,tex:null,frame:-1,clock:0,FPS:12,N:16,H:3.9};
+const SUDO={hopT:-1,sx:1,ready:false,hover:false,sprite:null,tex:null,frame:-1,clock:0,FPS:12,N:16,H:3.9};
 const sudoShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(40,20,90,.45)');gr.addColorStop(.6,'rgba(40,20,90,.15)');gr.addColorStop(1,'rgba(40,20,90,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));
  m.rotation.x=-Math.PI/2;m.position.y=.26;m.userData.skip=true;m.visible=false;scene.add(m);return m})();
 function sudoFrame(i){if(!SUDO.tex||SUDO.frame===i)return;SUDO.frame=i;SUDO.tex.offset.set((i%4)/4,1-(Math.floor(i/4)+1)/4);needFrame=true}
+function atlasTex(atlas){const t=new THREE.CanvasTexture(atlas);t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(.25,.25);t.anisotropy=4;return t}
+function useSudoTex(t){if(!SUDO.sprite||SUDO.tex===t)return;const f=Math.max(0,SUDO.frame);SUDO.tex=t;SUDO.sprite.material.map=t;SUDO.sprite.material.needsUpdate=true;SUDO.frame=-1;sudoFrame(f)}
+// styles whose shader can't restyle the sprite (ink) give the 3D Sudo the same redrawn frames as the orbit Sudo
+SUDO.styled={};
+function sudoStyleTex(){if(!SUDO.ready)return;const id=cur.id;
+ if(!cur.sudo3d||!window.sudoStyleFrames){useSudoTex(SUDO.baseTex);return}
+ if(SUDO.styled[id]){useSudoTex(SUDO.styled[id]);return}
+ window.sudoStyleFrames(id).then(urls=>Promise.all(urls.map(u=>new Promise((ok,bad)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=bad;im.src=u})))).then(imgs=>{
+  const fw=imgs[0].naturalWidth,fh=imgs[0].naturalHeight,a=document.createElement('canvas');a.width=fw*4;a.height=fh*4;const g=a.getContext('2d');
+  imgs.forEach((im,i)=>g.drawImage(im,(i%4)*fw,Math.floor(i/4)*fh,fw,fh));SUDO.styled[id]=atlasTex(a);if(cur.id===id)useSudoTex(SUDO.styled[id])})
+ .catch(e=>console.warn('Styled Sudo frames not used on the stage',e))}
 async function loadSudo(){
  try{
   const imgs=await Promise.all(Array.from({length:SUDO.N},(_,i)=>new Promise((ok,bad)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=bad;im.src=`frames/frames/frame_${String(i+1).padStart(2,'0')}.png`})));
   const fw=imgs[0].naturalWidth,fh=imgs[0].naturalHeight,atlas=document.createElement('canvas');atlas.width=fw*4;atlas.height=fh*4;
   const ag=atlas.getContext('2d');imgs.forEach((im,i)=>ag.drawImage(im,(i%4)*fw,Math.floor(i/4)*fh,fw,fh));
-  const tex=new THREE.CanvasTexture(atlas);tex.colorSpace=THREE.SRGBColorSpace;tex.repeat.set(.25,.25);tex.anisotropy=4;SUDO.tex=tex;
+  const tex=atlasTex(atlas);SUDO.tex=SUDO.baseTex=tex;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,alphaTest:.3,depthWrite:true,toneMapped:false,fog:false}));
-  sprite.center.set(.5,.12);sprite.scale.set(SUDO.H*fw/fh,SUDO.H,1);sprite.position.set(0,.25,0);sprite.renderOrder=2;scene.add(sprite);
+  SUDO.sx=SUDO.H*fw/fh;sprite.center.set(.5,.12);sprite.scale.set(SUDO.sx,SUDO.H,1);sprite.position.set(0,.25,0);sprite.renderOrder=2;scene.add(sprite);
   blobGroup.visible=false;sudoShadow.visible=true;
-  Object.assign(SUDO,{ready:true,sprite});sudoFrame(0);needFrame=true;
+  Object.assign(SUDO,{ready:true,sprite});sudoFrame(0);needFrame=true;sudoStyleTex();
   // lets showcase.js fly Sudo from this stage down to the project orbit (one Sudo on the page)
   const pv=new THREE.Vector3();
   window.heroSudo={
    rect(){const r=canvas.getBoundingClientRect(),pr=(y)=>{pv.set(0,y,0).project(camera);return{x:r.left+(pv.x+1)/2*r.width,y:r.top+(1-pv.y)/2*r.height}};
     const feet=pr(.25),head=pr(.25+SUDO.H*.88),h=(feet.y-head.y)/.88;return{cx:feet.x,top:feet.y+h*.12-h,size:h*fw/fh}},
+   hop(){if(!reduce){SUDO.hopT=0;needFrame=true}},
    show(v){if(sprite.visible!==v){sprite.visible=v;sudoShadow.visible=v;needFrame=true}}};
   dispatchEvent(new Event('herosudo'));
  }catch(e){console.warn('Sudo frames not loaded, using the plain blob',e)}
@@ -125,7 +137,7 @@ function styleLights(){
 let rt=null;
 const U={tCol:{value:null},tDep:{value:null},res:{value:new THREE.Vector2()},scr:{value:new THREE.Vector2()},near:{value:camera.near},far:{value:camera.far},exposure:{value:1},
  edge:{value:0},edgeW:{value:1},edgeA:{value:1},edgeCol:{value:new THREE.Color()},lineOnly:{value:0},lineBg:{value:new THREE.Color()},poster:{value:0},sat:{value:1},sepia:{value:0},grain:{value:0},
- halftone:{value:0},paper:{value:new THREE.Color()},comic:{value:0},cutout:{value:0},pixel:{value:0},levels:{value:0},dither:{value:0},palN:{value:0},pal:{value:Array.from({length:16},()=>new THREE.Vector3())}};
+ halftone:{value:0},paper:{value:new THREE.Color()},comic:{value:0},cutout:{value:0},pixel:{value:0},levels:{value:0},dither:{value:0},neon:{value:0},palN:{value:0},pal:{value:Array.from({length:16},()=>new THREE.Vector3())}};
 const quadMat=new THREE.ShaderMaterial({uniforms:U,toneMapped:false,depthTest:false,depthWrite:false,
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`${STYLISE_FRAG}`});
@@ -144,7 +156,7 @@ function buildTarget(){
 function setUniforms(){const s=cur;
  U.edge.value=s.edge||0;U.edgeW.value=s.edgeW||1;U.edgeA.value=s.edgeA??1;lc(U.edgeCol.value,s.edgeCol);U.lineOnly.value=s.lineOnly||0;lc(U.lineBg.value,s.lineBg);
  U.poster.value=s.poster||0;U.sat.value=s.sat??1;U.sepia.value=s.sepia||0;U.grain.value=s.grain||0;U.halftone.value=s.halftone||0;lc(U.paper.value,s.paper||'#ffffff');
- U.comic.value=s.comic||0;U.cutout.value=s.cutout||0;U.pixel.value=s.pixel?1:0;U.levels.value=s.levels||0;U.dither.value=s.dither||0;
+ U.comic.value=s.comic||0;U.cutout.value=s.cutout||0;U.pixel.value=s.pixel?1:0;U.levels.value=s.levels||0;U.dither.value=s.dither||0;U.neon.value=s.neon||0;
  const pal=s.palette||[];U.palN.value=pal.length;pal.forEach((h,i)=>{const c=new THREE.Color().setStyle(h,THREE.LinearSRGBColorSpace);U.pal.value[i].set(c.r,c.g,c.b)});
  U.exposure.value=s.mat==='basic'||s.mat==='ink'?1.15:1.05;
 }
@@ -156,12 +168,15 @@ function setStyle(id,save=true){
  applyStyle();styleLights();setUniforms();buildTarget();
  sel.value=cur.id;for(const b of pick.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===cur.id);
  document.body.classList.toggle('dark-hero',!cur.light);
+ sudoStyleTex();
+ document.documentElement.dataset.style=cur.id; // css/styles.css carries the look to the rest of the page
+ if(save)dispatchEvent(new CustomEvent('fsl:style',{detail:cur}));
  if(save)try{localStorage.setItem('fsl-style',cur.id)}catch(e){}
  needFrame=true;
 }
 sel.addEventListener('change',()=>setStyle(sel.value));
 pick.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.id)});
-addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;const n=e.key==='0'?10:+e.key;if(n>=1&&n<=10&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setStyle(STYLES[n-1].id)});
+addEventListener('keydown',e=>{if(document.documentElement.dataset.keys==='off'||e.target.closest?.('input,select,textarea,[contenteditable]'))return;const n=e.key==='0'?10:+e.key;if(n>=1&&n<=10&&!e.metaKey&&!e.ctrlKey&&!e.altKey)setStyle(STYLES[n-1].id)});
 
 // size, interaction
 let needFrame=true;
@@ -180,7 +195,9 @@ addEventListener('pointerup',spinEnd);addEventListener('pointercancel',spinEnd);
 canvas.style.cursor='grab';
 canvas.addEventListener('pointermove',ev=>{if(spin.down)return;const r=canvas.getBoundingClientRect();mouse.set(((ev.clientX-r.left)/r.width)*2-1,((ev.clientY-r.top)/r.height)*2-1);hover=pickToy(ev);if(SUDO.ready){const r2=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2(((ev.clientX-r2.left)/r2.width)*2-1,-((ev.clientY-r2.top)/r2.height)*2+1),camera);SUDO.hover=ray.intersectObject(SUDO.sprite).length>0}canvas.style.cursor=hover?'pointer':'grab'});
 canvas.addEventListener('pointerleave',()=>{hover=null;SUDO.hover=false;mouse.set(0,0)});
-canvas.addEventListener('click',ev=>{if(spin.moved>5)return;const t=pickToy(ev);if(t)window.focusProject(t.p.id)});
+canvas.addEventListener('click',ev=>{if(spin.moved>5)return;const t=pickToy(ev);if(t)return window.focusProject(t.p.id);
+ if(SUDO.ready&&SUDO.sprite.visible){const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1),camera);
+  if(ray.intersectObject(SUDO.sprite).length){window.heroSudo.hop();dispatchEvent(new CustomEvent('fsl:sudo',{detail:'hero'}))}}});
 let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(box);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -188,7 +205,11 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock=new THREE.Clock();let T=0,fixedT=null;
 function update(dt){
  T+=reduce?0:dt;const t=fixedT??T;
- if(SUDO.ready){SUDO.clock+=(reduce?0:dt)*SUDO.FPS*(SUDO.hover?1.8:1);sudoFrame(Math.floor(SUDO.clock)%SUDO.N);}
+ if(SUDO.ready){SUDO.clock+=(reduce?0:dt)*SUDO.FPS*(SUDO.hover?1.8:1);sudoFrame(Math.floor(SUDO.clock)%SUDO.N);
+  // hop: a quick jump with a stretch and a wiggle (click on Sudo, or a new art style)
+  if(SUDO.hopT>=0){SUDO.hopT+=dt;const p=Math.min(1,SUDO.hopT/.8),a=Math.sin(Math.PI*p),sp=SUDO.sprite;
+   sp.position.y=.25+a*1.1;sp.scale.set(SUDO.sx*(1-.08*a),SUDO.H*(1+.14*a),1);sp.material.rotation=Math.sin(p*Math.PI*4)*.14*(1-p);
+   sudoShadow.scale.setScalar(1-.45*a);if(p>=1)SUDO.hopT=-1;}}
  else{ const pos=blobGeo.attributes.position.array;
  for(let i=0;i<pos.length;i+=3){const x=basePos[i],y=basePos[i+1],z=basePos[i+2];const k=1+.07*Math.sin(x*2.2+t*1.4)*Math.sin(y*2.6+t*1.1)+.05*Math.sin(z*3.1-t*1.7)+.03*Math.sin((x+y)*4+t*2.3);pos[i]=x*k;pos[i+1]=y*k;pos[i+2]=z*k}
  blobGeo.attributes.position.needsUpdate=true;blobGeo.computeVertexNormals();}

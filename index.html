@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FSudoLab Projects</title>
+<title>FSudoLab · Custom apps, web systems and SaaS</title>
+<meta name="description" content="FSudoLab is a dev team building custom mobile apps, web systems, IoT and POS setups, and our own SaaS products like JuanT, Hear and Meetasco.">
+<meta name="theme-color" content="#6b3cf5">
+<!-- Social share preview. Once the site has its final domain, make og:image a full URL (https://your-domain/images/fsudolab.jpg). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FSudoLab">
+<meta property="og:title" content="FSudoLab · Custom apps, web systems and SaaS">
+<meta property="og:description" content="Mobile apps, web systems, IoT and POS setups, and SaaS products built by FSudoLab.">
+<meta property="og:image" content="images/fsudolab.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/header.css">
@@ -13,6 +24,11 @@
 <link rel="stylesheet" href="css/showcase.css">
 <link rel="stylesheet" href="css/services.css">
 <link rel="stylesheet" href="css/contact.css">
+<link rel="stylesheet" href="css/case.css">
+<link rel="stylesheet" href="css/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"FSudoLab","url":"https://fsudolab.com","email":"hello@fsudolab.com","description":"Dev team building custom mobile apps, web systems, IoT and POS setups, and SaaS products."}</script>
+<!-- theme before first paint, so a saved dark/light choice never flashes -->
+<script>try{var t=localStorage.getItem('fsl-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
@@ -23,8 +39,11 @@
   </a>
   <nav aria-label="Sections"><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
   <label class="sel"><span>Art style</span><select id="styleSel" aria-label="Art style"></select></label>
+  <button type="button" class="theme-btn keys-btn" id="keysBtn" aria-pressed="true" aria-label="Number keys 1 to 0 switch art styles" title="Number keys 1–0 switch art styles: on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/><path class="off" d="M3 3l18 18"/></svg></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
 </header>
 
+<main>
 <section class="stage" id="top" aria-label="FSudoLab project shelf">
   <div class="hero-copy">
     <h1>Apps and systems built by FSudoLab</h1>
@@ -35,8 +54,8 @@
     <div class="picker"><h2>Art style · drag the stage to spin it · click a shape to open its project</h2><ol id="pickList"></ol></div>
 </section>
 
-<section id="work" class="work" aria-label="Project showcase">
-  <div class="w-head"><h2>Our work</h2><p>Our projects orbit Sudo · drag to spin, click one to bring it front</p></div>
+<section id="work" class="work tex" aria-label="Project showcase">
+  <div class="w-head"><h2>Our work</h2><p>Our projects orbit Sudo · drag to spin, click one to bring it front</p><div class="filters" id="filters" role="group" aria-label="Filter projects"></div></div>
   <div class="ring-wrap" id="ringWrap">
     <div class="track" aria-hidden="true"></div>
     <div class="pedestal" aria-hidden="true"></div>
@@ -49,7 +68,7 @@
   </div>
 </section>
 
-<section class="band svc" id="services">
+<section class="band svc tex" id="services">
   <div class="wrap">
     <h2>What we build</h2>
     <ul>
@@ -61,19 +80,44 @@
   </div>
 </section>
 
-<section class="band" id="contact">
+<section class="band tex" id="contact" aria-labelledby="contactTitle">
   <div class="wrap contact">
-    <div><h2>Have a project in mind?</h2><p>Email us at <strong>hello@fsudolab.com</strong> or visit <strong>fsudolab.com</strong>.</p></div>
-    <div class="links"><a class="btn solid" href="mailto:hello@fsudolab.com">Email FSudoLab</a><a class="btn" href="https://fsudolab.com">Visit fsudolab.com ↗</a></div>
+    <div>
+      <h2 id="contactTitle">Have a project in mind?</h2>
+      <p>Tell us a bit about it and we'll get back to you. You can also email us at <strong>hello@fsudolab.com</strong>.</p>
+      <div class="links"><a class="btn solid" href="mailto:hello@fsudolab.com">Email FSudoLab</a><a class="btn" href="https://fsudolab.com">Visit fsudolab.com ↗</a></div>
+    </div>
+    <form class="cform" id="cform" novalidate>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization"></label>
+      <label>Project type<select name="type"><option>Web app or system</option><option>Mobile app</option><option>IoT or POS</option><option>SaaS product</option><option>Not sure yet</option></select></label>
+      <label class="full">What do you want to build?<textarea name="message" required></textarea></label>
+      <div class="send full"><button type="submit" class="btn solid">Send inquiry</button><p class="note" id="cnote" aria-live="polite">Opens your email app with the message ready to send.</p></div>
+    </form>
   </div>
 </section>
+</main>
 <footer><span>© 2026 FSudoLab</span><span>Built with three.js · 10 art styles, one scene</span></footer>
 
 <script src="js/projects.js"></script>
 
 <script src="js/showcase.js"></script>
 
+<dialog class="case" id="caseDlg" aria-labelledby="caseTitle"><div class="cs-inner"><button type="button" class="cs-close" data-close aria-label="Close project details">×</button><div id="caseBody"></div></div></dialog>
+<script src="js/case-study.js"></script>
+<script src="js/contact.js"></script>
+<script src="js/site.js"></script>
+<script src="js/sudo-fun.js"></script>
+<script src="js/analytics.js"></script>
+<script type="module" src="js/sudo-style.js"></script>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/scene.js"></script>
+<!-- three.js (about 1.3 MB) loads once the page itself has loaded, so text, buttons and screenshots come first -->
+<script type="module">
+const start=()=>import('./js/scene.js');
+const idle=()=>'requestIdleCallback' in window?requestIdleCallback(start,{timeout:1500}):setTimeout(start,200);
+document.readyState==='complete'?idle():addEventListener('load',idle,{once:true});
+</script>
 </body>
 </html>
