@@ -1,0 +1,33 @@
+/* FSudoLab portfolio · project details panel (js/case-study.js) */
+.case-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:700;border:2px solid #ffffffaa;cursor:pointer}
+.case-btn:hover{background:#fff;color:#1b1530}
+.case-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.case{--c:#6b3cf5;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:22px;background:#140e2b;color:#fff;box-shadow:0 40px 120px -30px #000c,0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent);overflow:auto;overscroll-behavior:contain}
+.case::backdrop{background:rgba(10,6,24,.7);backdrop-filter:blur(6px)}
+.case[open]{animation:csIn .3s both}
+@keyframes csIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.cs-inner{position:relative;padding:clamp(20px,3.5vw,36px)}
+.cs-inner::before{content:"";position:absolute;inset:0 0 auto;height:260px;background:radial-gradient(70% 100% at 30% 0,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);pointer-events:none;border-radius:22px 22px 0 0}
+.cs-close{all:unset;position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:rgba(255,255,255,.1);cursor:pointer}
+.cs-close:hover{background:#fff;color:#1b1530}.cs-close:focus-visible{outline:3px solid #fff}
+.cs-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-right:52px}
+.cs-tagrow{flex-basis:100%}
+.cs-head .tag{display:inline-block;font:700 13px Figtree,sans-serif;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px}
+.cs-head h2{font-size:clamp(30px,4.6vw,52px);line-height:1}
+.cs-head .st{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:700;background:rgba(0,0,0,.35)}
+.cs-shots{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px 0 6px;padding-bottom:6px}
+.cs-shots img{flex:none;width:100%;aspect-ratio:16/10;object-fit:contain;background:#0c0820;border-radius:14px;scroll-snap-align:start;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.cs-shots:has(img+img) img{width:88%}
+.cs-empty{aspect-ratio:16/6;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 60%,#140e2b),#1d1540);font-weight:700;opacity:.9}
+.cs-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 32px;margin-top:18px}
+.cs-grid h3{font:700 13px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--c) 45%,#fff);margin:0 0 8px}
+.cs-grid p{margin:0 0 16px;opacity:.9;max-width:60ch}
+.cs-feat{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cs-feat li{position:relative;padding-left:22px}
+.cs-feat li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:3px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.cs-stack{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.cs-stack li{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:500}
+.cs-acts{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.cs-acts .btn:not(.solid){color:#fff;background:none;font:inherit;font-weight:700;cursor:pointer}
+.cs-acts .btn.solid{background:#fff;border-color:#fff;color:#1b1530}
+@media(max-width:600px){.case{border-radius:18px}.cs-shots img,.cs-shots:has(img+img) img{width:92%}}

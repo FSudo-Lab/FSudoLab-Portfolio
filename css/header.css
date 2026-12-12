@@ -7,3 +7,12 @@
 .sel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .sel select{font:500 16px Figtree,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 @media(max-width:760px){.top nav{display:none}.sel{margin-left:auto}.sel span{display:none}}
+.theme-btn{all:unset;box-sizing:border-box;width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.theme-btn:hover{background:var(--vio2)}.theme-btn:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.theme-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .moon{display:none}
+:root[data-dark] .theme-btn .sun{display:none}:root[data-dark] .theme-btn .moon{display:block}
+.keys-btn .off{display:none}.keys-btn[aria-pressed=false]{color:var(--mute)}.keys-btn[aria-pressed=false] .off{display:block}
+@media(max-width:760px){.keys-btn{display:none}}
+.top nav{flex-wrap:nowrap}.top nav a,.sel span{white-space:nowrap}
+@media(max-width:1100px){.sel span{display:none}.top nav a{padding:10px 8px}}

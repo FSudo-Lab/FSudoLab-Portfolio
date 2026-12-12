@@ -1,0 +1,78 @@
+/* FSudoLab portfolio · the art style carried to the whole page.
+   scene.js sets <html data-style="…">; js/site.js loads each style's heading font when it is first picked.
+   Light and dark both work: textures are translucent overlays, colours come from base.css. */
+:root{--font-h:Unbounded,Figtree,sans-serif;--r:999px;--rc:20px}
+.brand,body :is(h1,h2,h3):not(.mock *){font-family:var(--font-h)}
+.btn,.case-btn,.filters,.filters button,.theme-btn,.ctrl button{transition:border-radius .3s,box-shadow .3s}
+.tex{position:relative;isolation:isolate}
+.tex::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s}
+
+/* 2 · Flat cartoon: round friendly type, thick outlines, hard offset shadows */
+:root[data-style=cartoon]{--font-h:Fredoka,Figtree,sans-serif}
+:root[data-style=cartoon] :is(.btn,.cform,.svc li,.case,.filters){border:3px solid #1b1530;box-shadow:4px 4px 0 #1b1530}
+:root[data-style=cartoon] .svc li{background:rgba(255,255,255,.12);border-radius:16px;padding:16px}
+:root[data-style=cartoon] .btn.solid{box-shadow:4px 4px 0 #1b1530}
+
+/* 3 · Line art: monospace, hairlines, no fills */
+:root[data-style=line]{--font-h:"Space Mono",ui-monospace,monospace}
+:root[data-style=line] .svc{background:#060608;color:#fff;border-block:1px solid rgba(255,255,255,.25)}
+:root[data-style=line] .svc li{border:1px solid rgba(255,255,255,.4);border-radius:0;padding:14px}
+:root[data-style=line] :is(.btn,.cform,.case){border-radius:0;box-shadow:none}
+:root[data-style=line] .btn.solid{background:transparent;color:inherit;border-color:currentColor}
+:root[data-style=line] .cform{background:transparent;border:1px solid var(--ink)}
+
+/* 4 · Halftone print: dot screens */
+:root[data-style=halftone]{--font-h:"Archivo Black",Figtree,sans-serif}
+:root[data-style=halftone] .tex::after{opacity:.22;background:radial-gradient(circle,currentColor 1.2px,transparent 1.6px) 0 0/9px 9px}
+:root[data-style=halftone] .cform{background-image:radial-gradient(circle,color-mix(in srgb,var(--vio) 22%,transparent) 1px,transparent 1.5px);background-size:8px 8px}
+
+/* 5 · 16-bit pixel: pixel type, square corners, stepped shadows */
+:root[data-style=px16]{--font-h:"Pixelify Sans",ui-monospace,monospace;--r:4px;--rc:4px}
+:root[data-style=px16] :is(.btn,.case-btn,.filters,.filters button,.theme-btn,.ctrl button,.cform,.case,.info .acts span,.sel select){border-radius:var(--r)}
+:root[data-style=px16] :is(.btn,.cform,.case){box-shadow:4px 0 0 #1b1530,0 4px 0 #1b1530,4px 4px 0 #1b1530}
+:root:is([data-style=px16],[data-style=ps1]) :is(.orbit-sudo,.fly-sudo){image-rendering:pixelated}
+:root[data-style=px16] .tex::after{opacity:.08;background:linear-gradient(rgba(0,0,0,.6) 50%,transparent 0) 0 0/100% 4px}
+:root[data-style=px16] .brand{font-size:20px}
+:root[data-style=ps1] .brand{font-size:16px}
+
+/* 8 · Neon glow: glowing tube type and outlines on deep purple */
+:root[data-style=neon]{--font-h:"Tilt Neon",Figtree,sans-serif;--neon:#ff4fd8;--neon2:#4ff3ff}
+:root[data-style=neon] body :is(h1,h2,h3):not(.mock *):not(.hero-copy *){color:#fff;text-shadow:0 0 6px var(--neon),0 0 18px var(--neon),0 0 36px color-mix(in srgb,var(--neon) 60%,transparent)}
+:root[data-style=neon] .hero-copy h1{text-shadow:0 0 8px var(--neon2),0 0 24px var(--neon2)}
+:root[data-style=neon] .svc{background:#0b0620;box-shadow:inset 0 1px 0 var(--neon),inset 0 -1px 0 var(--neon2)}
+:root[data-style=neon] .svc li{border-top-color:var(--neon2);box-shadow:0 -6px 14px -10px var(--neon2)}
+:root[data-style=neon] :is(.btn,.cform,.case){box-shadow:0 0 0 1.5px var(--neon),0 0 18px -2px var(--neon)}
+:root[data-style=neon] .btn.solid{background:#14082e;border-color:var(--neon);color:#fff;text-shadow:0 0 8px var(--neon)}
+:root[data-style=neon] #contact{background:#0b0620;color:#efeaff}
+:root[data-style=neon] #contact p{color:#b9b0dc}
+:root[data-style=neon] .cform{background:#120a2a;border-color:transparent;color:#efeaff}
+:root[data-style=neon] .cform :is(input,select,textarea){background:#0b0620;color:#efeaff;border-color:#3a2a66}
+:root[data-style=neon] .tex::after{opacity:.5;background:linear-gradient(color-mix(in srgb,var(--neon2) 14%,transparent) 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,color-mix(in srgb,var(--neon) 12%,transparent) 1px,transparent 1px) 0 0/40px 100%}
+:root[data-style=neon] .filters button[aria-pressed=true]{background:var(--neon);color:#fff;box-shadow:0 0 16px var(--neon)}
+
+/* 6 · Ink silhouette: serif, black on paper, one red accent */
+:root[data-style=ink]{--font-h:Fraunces,Georgia,serif;--vio:#d4342c}
+:root[data-style=ink] .svc{background:#16131c}
+:root[data-style=ink] .tex::after{opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 7 · Vintage comic: punchy type, ink outlines, Ben-Day dots */
+:root[data-style=comic]{--font-h:Bangers,Impact,sans-serif}
+:root[data-style=comic] body :is(h1,h2,h3):not(.mock *){letter-spacing:.03em;font-weight:400}
+:root[data-style=comic] .tex::after{opacity:.18;background:radial-gradient(circle,#f0a020 1.5px,transparent 2px) 0 0/10px 10px}
+:root[data-style=comic] :is(.btn,.cform,.case){border:3px solid #20160f;box-shadow:5px 5px 0 #20160f}
+
+/* 9 · Paper cutout: handwritten type, paper grain, slightly crooked cards */
+:root[data-style=cutout]{--font-h:"Patrick Hand",Figtree,sans-serif}
+:root[data-style=cutout] body :is(h1,h2,h3):not(.mock *){font-weight:400;letter-spacing:.01em}
+:root[data-style=cutout] .tex::after{opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-style=cutout] .svc li{background:rgba(255,255,255,.1);padding:16px;border:0;box-shadow:0 8px 0 -2px rgba(0,0,0,.18)}
+:root[data-style=cutout] .svc li:nth-child(odd){transform:rotate(-1.2deg)}
+:root[data-style=cutout] .svc li:nth-child(even){transform:rotate(1deg)}
+:root[data-style=cutout] .cform{transform:rotate(-.6deg);box-shadow:0 14px 0 -6px rgba(0,0,0,.15)}
+
+/* 10 · 90s low poly: techno type, scanlines */
+:root[data-style=ps1]{--font-h:Orbitron,Figtree,sans-serif}
+:root[data-style=ps1] .tex::after{opacity:.12;background:repeating-linear-gradient(0deg,rgba(0,0,0,.7) 0 1px,transparent 1px 3px)}
+:root[data-style=ps1] :is(.btn,.cform,.case){border-radius:6px}
+
+@media (prefers-reduced-motion:reduce){:root[data-style=cutout] :is(.svc li,.cform){transform:none}}

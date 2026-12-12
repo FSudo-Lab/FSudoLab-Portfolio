@@ -56,3 +56,18 @@
 @media(max-width:700px){.ring-wrap{--cw:66vw;height:clamp(330px,46vh,420px)}.orbit-sudo{width:44vw}.w-foot{flex-direction:column;align-items:stretch}.ctrl{justify-content:center;order:-1}.info{min-height:0}.info p{font-size:15px}.mock{font-size:9px}.bar{padding:6px 8px}}
 /* Sudo mid-jump between the hero stage and the orbit (positioned by showcase.js) */
 .fly-sudo{position:fixed;z-index:40;display:none;height:auto;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(10,4,30,.4));will-change:left,top,width,transform}
+/* project filter */
+.filters{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.filters button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.filters button span{font-size:12px;opacity:.6;font-weight:500}
+.filters button:hover{background:rgba(255,255,255,.12)}
+.filters button[aria-pressed=true]{background:#fff;color:#1b1530}
+.filters button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ring.refresh .card{animation:cardIn .5s both}
+@keyframes cardIn{from{opacity:0}}
+/* Sudo reactions (js/sudo-fun.js) */
+.orbit-sudo.hop{animation:sudoHop .8s cubic-bezier(.3,.7,.4,1)}
+@keyframes sudoHop{0%,100%{transform:translate(-50%,-92%)}15%{transform:translate(-50%,-88%) scale(1.08,.9)}45%{transform:translate(-50%,-122%) scale(.95,1.08) rotate(-7deg)}70%{transform:translate(-50%,-100%) rotate(5deg)}85%{transform:translate(-50%,-91%) scale(1.05,.95)}}
+.sudo-bubble{position:fixed;z-index:60;left:0;top:0;transform:translate(-50%,calc(-100% - 10px)) scale(.6);transform-origin:50% 100%;opacity:0;pointer-events:none;max-width:min(260px,80vw);padding:10px 16px;border-radius:18px;background:#fff;color:#1b1530;font:700 15px/1.3 Figtree,sans-serif;box-shadow:0 14px 30px -10px rgba(20,10,50,.45);text-align:center;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.sudo-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:0 0 3px 0}
+.sudo-bubble.show{opacity:1;transform:translate(-50%,calc(-100% - 10px)) scale(1)}
