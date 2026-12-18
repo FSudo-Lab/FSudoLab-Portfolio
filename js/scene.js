@@ -180,8 +180,23 @@ addEventListener('keydown',e=>{if(document.documentElement.dataset.keys==='off'|
 
 // size, interaction
 let needFrame=true;
-function resize(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(rt){rt.dispose();rt=null}buildTarget();needFrame=true}
-new ResizeObserver(resize).observe(box);
+function resize(){
+ // The canvas paints the whole backdrop. Frame the disc in the space
+ // reserved by the layout, even as columns stack or the text wraps.
+ const frame=box.getBoundingClientRect(),screen=canvas.getBoundingClientRect();
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ renderer.setSize(w,h,false);
+ const cx=frame.left-screen.left+frame.width/2;
+ const cy=frame.top-screen.top+frame.height*.44;
+ // Allow space for the 12.8-unit rim in perspective and Sudo's jump.
+ camera.zoom=Math.min(frame.width*.60,frame.height*.79)/h;
+ camera.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
+ buildTarget();needFrame=true;
+}
+const layout=new ResizeObserver(resize);
+layout.observe(box);
+layout.observe(canvas);
 const mouse=new THREE.Vector2(),aim=new THREE.Vector2(),ray=new THREE.Raycaster();let hover=null;
 function pickToy(ev){const r=canvas.getBoundingClientRect();const v=new THREE.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(v,camera);const hit=ray.intersectObjects(toys.map(t=>t.t))[0];return hit?toys.find(t=>t.t===hit.object):null}
 // drag the turntable; Sudo rides along, then turns back to face you
@@ -218,8 +233,9 @@ function update(dt){
  blobGroup.position.y=1.6+Math.sin(t*1.6)*.12;blobGroup.rotation.y=Math.sin(t*.5)*.25+aim.x*.4+spin.sudo+(t*.05+aim.x*.18);blobGroup.rotation.x=aim.y*.2;
  toys.forEach(o=>{const h=hover===o;o.t.rotation.y+=(h?2.4:.6)*(reduce?0:dt);o.t.position.y=1.05+Math.sin(t*1.3+o.i)*.08+(h?.25:0);o.t.scale.setScalar(THREE.MathUtils.lerp(o.t.scale.x,h?1.18:1,.15))});
  aim.lerp(mouse,.05);
- const wide=camera.aspect<1;const camShift=camera.aspect>1.3&&innerWidth>600?3.0:0;const R=wide?14:12.6;const ang=t*.05+aim.x*.18;
- camera.position.set(Math.sin(ang)*R,wide?4.4:4.2-aim.y*.6,Math.cos(ang)*R);camera.lookAt(wide?0:-camShift,wide?1.3:1.2,0);
+ const R=12.6,ang=t*.05+aim.x*.18;
+ camera.position.set(Math.sin(ang)*R,5.4-aim.y*.45,Math.cos(ang)*R);
+ camera.lookAt(0,.8,0);
 }
 function draw(){
  if(cur.mat==='pbr'){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
