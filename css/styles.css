@@ -2,7 +2,7 @@
    scene.js sets <html data-style="…">; js/site.js loads each style's heading font when it is first picked.
    Light and dark both work: textures are translucent overlays, colours come from base.css. */
 :root{--font-h:Unbounded,Figtree,sans-serif;--r:999px;--rc:20px}
-.brand,body :is(h1,h2,h3):not(.mock *){font-family:var(--font-h)}
+body :is(h1,h2,h3):not(.mock *){font-family:var(--font-h)}
 .btn,.case-btn,.filters,.filters button,.theme-btn,.ctrl button{transition:border-radius .3s,box-shadow .3s}
 .tex{position:relative;isolation:isolate}
 .tex::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -32,8 +32,6 @@
 :root[data-style=px16] :is(.btn,.cform,.case){box-shadow:4px 0 0 #1b1530,0 4px 0 #1b1530,4px 4px 0 #1b1530}
 :root:is([data-style=px16],[data-style=ps1]) :is(.orbit-sudo,.fly-sudo){image-rendering:pixelated}
 :root[data-style=px16] .tex::after{opacity:.08;background:linear-gradient(rgba(0,0,0,.6) 50%,transparent 0) 0 0/100% 4px}
-:root[data-style=px16] .brand{font-size:20px}
-:root[data-style=ps1] .brand{font-size:16px}
 
 /* 8 · Neon glow: glowing tube type and outlines on deep purple */
 :root[data-style=neon]{--font-h:"Tilt Neon",Figtree,sans-serif;--neon:#ff4fd8;--neon2:#4ff3ff}

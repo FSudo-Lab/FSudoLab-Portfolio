@@ -13,5 +13,5 @@ a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 :focus-visible{outline:3px solid var(--vio);outline-offset:2px}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:var(--header,72px);scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

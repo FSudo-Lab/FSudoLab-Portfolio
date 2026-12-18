@@ -25,7 +25,7 @@ Before or right after the first deploy:
 
 ## Our work
 
-Scroll through the floating project screens, drag horizontally, or use the previous and next buttons. Click the front screen to open its details. The hero shelf jumps to the selected project. On short screens or with reduced motion, navigation is manual.
+Projects loop automatically along a staircase. Scrolling moves the page without changing the rotation. Use Pause to hold a project, drag horizontally, or use the arrows to browse in either direction. Click the front screen to open its details. The hero shelf jumps to the selected project. With reduced motion enabled, navigation is manual.
 
 ## Edit the projects
 

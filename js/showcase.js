@@ -1,4 +1,4 @@
-// Scroll-driven floating project screens.
+// Looping project staircase.
 {
 const ALL=window.PROJECTS,work=document.getElementById("work");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,7 +15,8 @@ const views={
 };
 // whole picture always visible: contain on top of a blurred fill of the same image
 const shot=p=>`<div class="shotbox" style="--img:url('${esc(new URL(p.shot,location.href).href)}')"><img class="shot" src="${esc(p.shot)}" alt="Screenshot of ${esc(p.name)}" decoding="async" loading="lazy"></div>`;
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let still=motion.matches;
 
 // Sudo beside the heading, playing the same 16 frames as the hero
 const sudo=document.getElementById('orbitSudo'),frames=Array.from({length:16},(_,i)=>`frames/frames/frame_${String(i+1).padStart(2,'0')}.png`);
@@ -30,14 +31,18 @@ sudo.addEventListener('pointerenter',()=>sudoHover=true);sudo.addEventListener('
 // The jump is drawn with a fixed overlay copy; the hero sprite and the orbit Sudo are hidden while he is in the air.
 const fly=document.createElement('img');fly.className='fly-sudo';fly.alt='';fly.setAttribute('aria-hidden','true');fly.src=frames[0];document.body.appendChild(fly);
 const lerp=(a,b,t)=>a+(b-a)*t;
+const stackedHero=matchMedia('(max-width:900px)');
 function travel(){const hs=window.heroSudo;if(!hs)return;
  const H=innerHeight,t=Math.max(0,Math.min(1,(H*.8-work.getBoundingClientRect().top)/(H*.60)));
- if(still){hs.show(true);sudo.style.visibility="";return}
+ if(still||stackedHero.matches){hs.show(true);sudo.style.visibility="";fly.style.display='none';return}
  if(t<=0){hs.show(true);sudo.style.visibility='hidden';fly.style.display='none';return}
  if(t>=1){hs.show(false);sudo.style.visibility='';fly.style.display='none';return}
  hs.show(false);sudo.style.visibility='hidden';
  const a=hs.rect(),b=sudo.getBoundingClientRect(),e=1-Math.pow(1-t,2.2),arc=Math.sin(Math.PI*t);
- const size=lerp(a.size,b.width,e),cx=lerp(a.cx,b.left+b.width/2,e),top=lerp(a.top,b.top,e)-arc*Math.min(90,H*.1);
+ // Cross to the heading only after clearing the style picker.
+ const across=Math.max(0,(t-.5)*2);
+ const size=lerp(a.size,b.width,e),cx=lerp(a.cx,b.left+b.width/2,across*across*(3-2*across));
+ const top=lerp(a.top,b.top,Math.min(1,e*1.25))-arc*Math.min(32,H*.04);
  Object.assign(fly.style,{display:'block',width:size+'px',left:(cx-size/2)+'px',top:top+'px',transform:`rotate(${(arc*-10*(still?0:1)).toFixed(2)}deg)`});}
 addEventListener('herosudo',travel);
 
@@ -56,9 +61,15 @@ const header=document.querySelector('header.top');
 const prev=document.getElementById('workPrev'),next=document.getElementById('workNext');
 const count=document.getElementById('workCount'),details=document.getElementById('workDetails');
 const dust=document.getElementById('orbitDust');
-let projects=[],cards=[],position=0,target=0,shown=-1,width=0,pin=0,step=0;
+const play=document.getElementById('workPlay'),dialog=document.getElementById('caseDlg');
+const compact=matchMedia('(max-width:720px), (max-aspect-ratio:1/1) and (max-width:1024px)');
+const canHover=matchMedia('(hover:hover)');
+let projects=[],cards=[],position=0,target=0,shown=-1,width=0,rise=0;
+let paused=false,holdUntil=0;
 const pad=n=>String(n).padStart(2,'0');
-const clamp=n=>Math.max(0,Math.min(projects.length-1,n));
+const wrap=i=>((i%projects.length)+projects.length)%projects.length;
+// Signed distance to the nearest copy on the looping staircase.
+const distance=d=>d-projects.length*Math.round(d/projects.length);
 const drag={id:null,moved:false};
 
 function screen(p,i){
@@ -84,107 +95,93 @@ function paintDust(){
 }
 
 function place(){
- const n=projects.length,active=clamp(Math.round(position));
- const compact=innerWidth<=720;
- // Wrap distant previews behind the central axis. Scroll itself has a
- // beginning and end so the visitor can continue to Services normally.
- cards.forEach((card,i)=>{
-  let d=i-position;
-  if(n>2)d-=n*Math.round(d/n);
-  const distance=Math.abs(d);
-  const opacity=n<3?1:Math.min(1,Math.max(0,(Math.min(2.65,n/2)-distance)*2));
-  card.hidden=opacity===0;
-  card.tabIndex=i===active?0:-1;
-  if(card.hidden)return;
-  const theta=d*1.17,depth=1-Math.cos(theta);
-  const x=Math.sin(theta)*width*(compact ? .82 : .98);
-  const y=d*width*(compact ? .28 : .225);
-  const z=-depth*width*1.06;
-  const yaw=-Math.sin(theta)*54-4;
-  card.style.transform=`translate(-50%,-50%) perspective(${width*2.25}px) translate3d(${x}px,${y}px,${z}px) rotateY(${yaw}deg)`;
-  card.style.zIndex=String(300-Math.round(distance*100));
-  card.style.opacity=opacity*Math.max(.18,1-depth*.43);
-  card.style.setProperty('--veil',Math.min(.68,distance*.37));
- });
- if(!still)dust.style.transform=`translate(-50%,-50%) translateY(${-position*2}%) rotate(${position*7}deg)`;
- if(active===shown)return;
+ const n=projects.length,active=wrap(Math.round(position));
  const focused=list.contains(document.activeElement);
+ cards.forEach((card,i)=>{
+  const d=distance(i-position),a=Math.abs(d);
+  // Fade each screen out before it wraps around to the opposite side.
+  const fade=Math.min(1,(Math.min(compact.matches?1.65:2.1,n/2)-a)*2);
+  if(card.hidden!==(fade<=0))card.hidden=fade<=0;
+  if(card.hidden)return;
+  const turn=Math.tanh(d),depth=Math.abs(turn);
+  const x=width*(compact.matches ? .55*turn : .65*d+.31*turn);
+  const y=rise*(compact.matches ? .14*d+Math.tanh(1.95*d) : .32*d+.8*turn);
+  const scale=1-.17*depth-.1*a;
+  card.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,0) perspective(${width*2.5}px) rotateY(${-turn*26}deg) scale(${scale})`;
+  card.style.zIndex=String(300-Math.round(a*100));
+  card.style.opacity=fade;
+  card.style.setProperty('--shade',depth*.57);
+  card.style.setProperty('--caption',Math.min(1,Math.max(0,(.8-a)*3)));
+ });
+ if(!still)dust.style.transform=`translate(-50%,-50%) translateY(${Math.sin(position*.4)*5}%) rotate(${position*4}deg)`;
+ if(active===shown)return;
  shown=active;
  const p=projects[active];
  stage.style.setProperty('--accent',p.color);
  cards.forEach((card,i)=>{
+  card.tabIndex=i===active?0:-1;
   card.classList.toggle('current',active===i);
   card.setAttribute('aria-label',(i===active?'View details for ':'Show ')+projects[i].name);
  });
  count.textContent=pad(active+1)+' / '+pad(n);
  details.dataset.case=p.id;
  details.setAttribute('aria-label','View details for '+p.name);
- prev.disabled=next.disabled=n<2;
  if(focused)cards[active].focus({preventScroll:true});
 }
-// When a wheel gesture stops between two screens, finish the turn.
-let snapTimer,rest=null;
-function followScroll(){
- if(!step||drag.id!==null)return;
- const progress=clamp((pin-work.getBoundingClientRect().top)/step);
- clearTimeout(snapTimer);
- const index=Math.floor(progress);
- // A small band of travel at each project holds its title steady.
- if(rest&&rest.index!==index)rest=null;
- const start=rest?.selected===index?rest.progress:index+.24;
- const end=rest?.selected===index+1?rest.progress:index+.76;
- const t=Math.max(0,Math.min(1,(progress-start)/(end-start)));
- target=index+t*t*(3-2*t);
- if(t>0&&t<1)snapTimer=setTimeout(()=>{
-  target=Math.round(target);
-  rest={index,progress,selected:target};
- },180);
-}
+
 function size(){
- clearTimeout(snapTimer);rest=null;
- pin=Math.ceil(header.getBoundingClientRect().height);
- const available=innerHeight-pin;
- step=still||available<(innerWidth<=720?530:440)||projects.length<2?0:Math.round(Math.min(520,available*.56));
- work.style.setProperty('--pin',pin+'px');
- work.style.setProperty('--travel',(projects.length-1)*step+'px');
- work.classList.toggle('pinned',!!step);
- width=cards[0].offsetWidth;
- if(step)followScroll();
- else target=Math.round(position);
+ document.documentElement.style.setProperty('--header',header.offsetHeight+'px');
+ width=cards[shown<0?0:shown].offsetWidth;
+ rise=compact.matches?Math.min(width*.54,list.clientHeight*.30):Math.min(width*.3,list.clientHeight*.22);
  place();
 }
-function go(index,fromHero=false){
- clearTimeout(snapTimer);rest=null;
- const n=projects.length;
- target=(index+n)%n;
- if(step){
-  const start=scrollY+work.getBoundingClientRect().top-pin;
-  window.scrollTo({top:start+target*step,behavior:'instant'});
- }else if(fromHero)work.scrollIntoView({block:'start',behavior:still?'instant':'smooth'});
- if(still||fromHero||Math.abs(position-target)>2){
-  position=target;place();
- }
+function go(index){
+ target=index;
+ holdUntil=performance.now()+3200;
+ if(still){position=target;place()}
 }
+function setPaused(value){
+ paused=value;
+ play.classList.toggle('paused',paused);
+ play.setAttribute('aria-label',paused?'Resume rotation':'Pause rotation');
+ if(paused)go(Math.round(position));
+ else holdUntil=0;
+}
+play.onclick=()=>setPaused(!paused);
+motion.addEventListener('change',()=>{
+ still=motion.matches;
+ play.hidden=still||projects.length<2;
+ if(still)go(Math.round(position));
+});
+// Keep keyboard users on the project they focused until they choose Play.
+stage.addEventListener('focusin',e=>{
+ if(!still&&e.target!==play&&e.target.matches(':focus-visible')&&!paused)setPaused(true);
+});
+
 function setFilter(key){
  projects=projectsFor(key);
  for(const b of filters.children)b.setAttribute('aria-pressed',b.dataset.cat===key);
  list.innerHTML=projects.map(screen).join('');
  cards=[...list.children];
+ prev.disabled=next.disabled=projects.length<2;
+ play.hidden=still||projects.length<2;
  shown=-1;target=position=0;
  size();
 }
 filters.addEventListener('click',e=>{
  const b=e.target.closest('[data-cat]');
  if(!b||b.getAttribute('aria-pressed')==='true')return;
- const pinned=step&&work.getBoundingClientRect().top<=pin+1;
  setFilter(b.dataset.cat);
- if(pinned)go(0);
+ go(0);
  dispatchEvent(new CustomEvent('fsl:filter',{detail:b.dataset.cat}));
 });
 window.focusProject=id=>{
  if(!ALL.some(p=>p.id===id))return;
  if(!projects.some(p=>p.id===id))setFilter('all');
- go(projects.findIndex(p=>p.id===id),true);
+ work.scrollIntoView({block:'start',behavior:'instant'});
+ go(projects.findIndex(p=>p.id===id));
+ position=target;
+ place();
 };
 prev.onclick=()=>go(Math.round(target)-1);
 next.onclick=()=>go(Math.round(target)+1);
@@ -195,7 +192,6 @@ stage.addEventListener('keydown',e=>{
 });
 list.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button||projects.length<2)return;
- clearTimeout(snapTimer);
  Object.assign(drag,{id:e.pointerId,x:e.clientX,start:position,moved:false});
 });
 list.addEventListener('pointermove',e=>{
@@ -204,44 +200,51 @@ list.addEventListener('pointermove',e=>{
  if(!drag.moved&&Math.abs(dx)<7)return;
  if(!drag.moved)list.setPointerCapture(e.pointerId);
  drag.moved=true;
- position=clamp(drag.start-dx/(width*.72));
+ position=drag.start-dx/(width*.72);
  place();
 });
 function end(e){
  if(e.pointerId!==drag.id)return;
  drag.id=null;
  if(drag.moved)go(Math.round(position));
- else followScroll();
 }
-for(const type of ['pointerup','pointercancel','lostpointercapture'])list.addEventListener(type,end);
+window.addEventListener('pointerup',end);
+window.addEventListener('pointercancel',end);
+// Touch transfers implicit capture from a card to its parent on the first drag.
+list.addEventListener('lostpointercapture',e=>{if(e.target===list)end(e)});
 list.addEventListener('click',e=>{
  const card=e.target.closest('[data-screen]');
  if(!card||(e.detail&&drag.moved))return;
  const index=Number(card.dataset.screen);
- if(index!==shown)return go(index);
+ if(index!==shown)return go(Math.round(position+distance(index-position)));
  card.focus({preventScroll:true});
  window.openCase(projects[index].id,card);
 });
+dialog.addEventListener('close',()=>go(Math.round(position)));
 paintDust();
 setFilter('all');
 addEventListener('resize',size);
-addEventListener('scroll',followScroll,{passive:true});
 new ResizeObserver(size).observe(header);
 let last=performance.now();
 function tick(now){
  requestAnimationFrame(tick);
  const dt=Math.min(.05,(now-last)/1000);
  last=now;
- if(document.getElementById('caseDlg').open)return;
+ if(dialog.open)return;
  travel();
  const bounds=stage.getBoundingClientRect();
- if(bounds.bottom<=0||bounds.top>=innerHeight)return;
- if(drag.id===null&&target!==position){
-  position+=(target-position)*(1-Math.exp(-12*dt));
-  if(Math.abs(target-position)<.001)position=target;
-  place();
+ if(bounds.bottom<=0||bounds.top>=innerHeight||still)return;
+ if(drag.id===null&&projects.length>1){
+  // Only elapsed time advances the staircase automatically.
+  if(!paused&&now>=holdUntil&&!(canHover.matches&&details.matches(':hover')))target+=dt/6;
+  // Ease past the centre for reading without stopping between steps.
+  const aim=target-.8*Math.sin(target*Math.PI*2)/(Math.PI*2);
+  if(position!==aim){
+   position+=(aim-position)*(1-Math.exp(-12*dt));
+   if(Math.abs(aim-position)<.0001)position=aim;
+   place();
+  }
  }
- if(still)return;
  sudoClock+=dt*12*(sudoHover?1.8:1);
  const frame=Math.floor(sudoClock)%16;
  if(frame!==sudoFrame){sudoFrame=frame;sudo.src=fly.src=frameSrc[frame]}
