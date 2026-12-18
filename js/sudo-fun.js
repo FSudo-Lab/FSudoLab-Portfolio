@@ -25,7 +25,7 @@ addEventListener('fsl:style',e=>{const hs=window.heroSudo;if(!hs)return;
  const r=hs.rect();if(r.top>innerHeight||r.top+r.size<0)return; // only when he's on screen
  hs.hop();say(`${e.detail.name}? Looking good!`,heroAnchor)});
 // orbit Sudo
-orbit.addEventListener('click',()=>{
+orbit.parentElement.addEventListener('click',()=>{
  if(!still){orbit.classList.remove('hop');void orbit.offsetWidth;orbit.classList.add('hop')}
  say(HI[n++%HI.length],orbitAnchor)});
 orbit.addEventListener('animationend',()=>orbit.classList.remove('hop'));

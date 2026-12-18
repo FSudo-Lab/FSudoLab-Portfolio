@@ -1,6 +1,6 @@
 # FSudoLab Portfolio
 
-Company portfolio for FSudoLab: a 3D hero with Sudo the mascot on a draggable turntable (10 switchable art styles that restyle the whole page, Sudo included), a filterable project orbit around Sudo (he hops down from the stage into it as you scroll), a details panel for each project, services and a contact form.
+Company portfolio for FSudoLab: a 3D hero with Sudo the mascot on a draggable turntable (10 switchable art styles that restyle the whole page, Sudo included), a rotating gallery of floating project screens, a details panel for each project, services and a contact form.
 
 ## Run it locally
 
@@ -22,6 +22,10 @@ Before or right after the first deploy:
 
 - **Domain:** replace `YOUR-DOMAIN` in `sitemap.xml`, add the `Sitemap:` line in `robots.txt`, and make `og:image` in `index.html` a full URL (`https://your-domain/images/fsudolab.jpg`) so link previews show the picture.
 - **Analytics:** in the Vercel dashboard open the project → Analytics → Enable. Page views work on every plan; the custom events in `js/analytics.js` (project details opened, filters, art styles, contact form) need a Pro or Enterprise plan. The script only loads on the deployed site, not on localhost.
+
+## Our work
+
+Scroll through the floating project screens, drag horizontally, or use the previous and next buttons. Click the front screen to open its details. The hero shelf jumps to the selected project. On short screens or with reduced motion, navigation is manual.
 
 ## Edit the projects
 
@@ -49,14 +53,14 @@ css/
   base.css            colours, fonts, shared rules, light/dark
   header.css          top bar, art-style dropdown, shortcut and theme buttons
   hero.css            3D stage, title and style picker
-  showcase.css        "Our work" orbit, filter, drawn previews, Sudo's hop and speech bubble
+  showcase.css        "Our work" layout, filter, drawn previews, Sudo's hop and speech bubble
   services.css        "What we build"
   contact.css         contact form and footer
   case.css            project details panel
   styles.css          the art style carried to the rest of the page (fonts, textures, outlines)
 js/
   projects.js         project list and project details (edit this)
-  showcase.js         project orbit (auto-spin, drag, click to front, filter) and Sudo's scroll hop
+  showcase.js         floating project screens and category filters and Sudo's scroll hop
   case-study.js       project details panel
   contact.js          contact form
   site.js             light/dark toggle, shortcut switch, loads each art style's font

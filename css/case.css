@@ -4,8 +4,10 @@
 .case-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .case{--c:#6b3cf5;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:22px;background:#140e2b;color:#fff;box-shadow:0 40px 120px -30px #000c,0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent);overflow:auto;overscroll-behavior:contain}
 .case::backdrop{background:rgba(10,6,24,.7);backdrop-filter:blur(6px)}
-.case[open]{animation:csIn .3s both}
-@keyframes csIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+html:has(.case[open]){overflow:hidden}
+.case[open]{width:min(1100px,calc(100vw - 24px));height:calc(100dvh - 24px)}
+.case[open]::backdrop{animation:caseFade .24s ease}
+@keyframes caseFade{from{opacity:0}}
 .cs-inner{position:relative;padding:clamp(20px,3.5vw,36px)}
 .cs-inner::before{content:"";position:absolute;inset:0 0 auto;height:260px;background:radial-gradient(70% 100% at 30% 0,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);pointer-events:none;border-radius:22px 22px 0 0}
 .cs-close{all:unset;position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:rgba(255,255,255,.1);cursor:pointer}
@@ -13,7 +15,7 @@
 .cs-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-right:52px}
 .cs-tagrow{flex-basis:100%}
 .cs-head .tag{display:inline-block;font:700 13px Figtree,sans-serif;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px}
-.cs-head h2{font-size:clamp(30px,4.6vw,52px);line-height:1}
+.cs-head h2{overflow-wrap:anywhere;font-size:clamp(24px,4.6vw,52px);line-height:1}
 .cs-head .st{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:700;background:rgba(0,0,0,.35)}
 .cs-shots{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px 0 6px;padding-bottom:6px}
 .cs-shots img{flex:none;width:100%;aspect-ratio:16/10;object-fit:contain;background:#0c0820;border-radius:14px;scroll-snap-align:start;box-shadow:0 0 0 1px rgba(255,255,255,.08)}

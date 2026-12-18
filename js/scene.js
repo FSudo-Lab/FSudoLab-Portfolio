@@ -218,7 +218,7 @@ function update(dt){
  blobGroup.position.y=1.6+Math.sin(t*1.6)*.12;blobGroup.rotation.y=Math.sin(t*.5)*.25+aim.x*.4+spin.sudo+(t*.05+aim.x*.18);blobGroup.rotation.x=aim.y*.2;
  toys.forEach(o=>{const h=hover===o;o.t.rotation.y+=(h?2.4:.6)*(reduce?0:dt);o.t.position.y=1.05+Math.sin(t*1.3+o.i)*.08+(h?.25:0);o.t.scale.setScalar(THREE.MathUtils.lerp(o.t.scale.x,h?1.18:1,.15))});
  aim.lerp(mouse,.05);
- const wide=camera.aspect<1;const camShift=camera.aspect>1.3&&innerWidth>600?3.0:0;const R=wide?14:12.6;const ang=t*.05+aim.x*.18;
+ const wide=camera.aspect<1;const camShift=innerWidth>900?3.0:0;const R=wide?14:12.6;const ang=t*.05+aim.x*.18;
  camera.position.set(Math.sin(ang)*R,wide?4.4:4.2-aim.y*.6,Math.cos(ang)*R);camera.lookAt(wide?0:-camShift,wide?1.3:1.2,0);
 }
 function draw(){
